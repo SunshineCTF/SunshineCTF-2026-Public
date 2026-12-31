@@ -1,0 +1,51 @@
+<%- include('partials/head') %>
+<section class="panel profile">
+  <div class="panel-glow"></div>
+  <div class="row-split">
+    <div>
+      <div class="kicker">SITECHECK PERSONNEL FILE</div>
+      <h1 class="display">Inspector: <%= username %></h1>
+      <p class="lede"><%= profile.title || 'Inspector' %> · Clearance <b><%= profile.clearance || 'BRONZE' %></b></p>
+    </div>
+    <div class="badge-omega"><%= profile.clearance || 'BRONZE' %><br>CLEARANCE</div>
+  </div>
+
+  <nav class="file-index">
+    <span class="kicker">FILE INDEX</span>
+    <a href="#overview">overview</a>
+    <a href="#service-record">service-record</a>
+    <a href="#clearance">clearance</a>
+  </nav>
+
+  <section id="overview" class="dossier">
+    <h2>◇ Overview</h2>
+    <p><%= profile.bio || 'No biographical data on file.' %></p>
+    <p class="filler">Issued under the SiteCheck Fleet Charter of 2062. This inspector is
+      authorized to dispatch the autonomous diagnostics drone across the public web.
+      All flights are logged to the orbital ledger.</p>
+    <div class="spacer"></div>
+  </section>
+
+  <section id="service-record" class="dossier">
+    <h2>◇ Service Record</h2>
+    <ul class="record">
+      <li>2062-Q1 · Completed 4,102 nominal inspections</li>
+      <li>2062-Q1 · Zero drones lost to gravity wells</li>
+      <li>2062-Q2 · Commended for punctual load-timing</li>
+      <li>2062-Q2 · Renewed atomic flight certification</li>
+    </ul>
+    <p class="filler">Additional commendations archived in the Spacely records vault.
+      Scroll onward for restricted clearance data.</p>
+    <div class="spacer tall"></div>
+  </section>
+
+  <section id="clearance" class="dossier classified">
+    <h2>◈ Clearance Data <span class="stamp">CLASSIFIED</span></h2>
+    <p>Restricted personnel token — visible only to holders of this file:</p>
+    <div class="flag-plate"><%= profile.flag ? profile.flag : 'REDACTED · insufficient clearance' %></div>
+    <p class="filler">End of restricted section. Re-file this dossier in the orbital vault when finished.</p>
+  </section>
+
+  <div class="spacer" style="height:1400px" aria-hidden="true"></div>
+</section>
+<%- include('partials/foot') %>

@@ -1,0 +1,13 @@
+[project]
+name = "used-goods-of-tommorow"
+version = "1.0.0"
+description = "A medium difficulty web challenge built on a vulnerable GraphQL API."
+requires-python = ">=3.12"
+dependencies = [
+    "flask",
+    "ariadne",
+    "graphql-core",
+]
+
+[tool.uv]
+package = false

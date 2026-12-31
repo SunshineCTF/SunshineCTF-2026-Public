@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}My Account | TOMORROW-MART{% endblock %}
+
+{% block content %}
+<h2 class="section-head">FutureBank Accounts</h2>
+<p class="subtitle">
+    Open a brand-new FutureBank account in seconds &mdash; every new customer gets
+    <strong>500 starter credits</strong> &mdash; or sign back in to pick up where
+    you left off. It's the modern way to shop!
+</p>
+
+<div class="terminal-grid">
+    <div class="terminal-col">
+        <div class="panel">
+            <div class="form-legend">&#9654; OPEN A NEW ACCOUNT</div>
+            <input id="reg-user" class="form-control" placeholder="Choose a handle" autocomplete="off">
+            <input id="reg-pass" class="form-control" type="password" placeholder="Choose a password" autocomplete="new-password">
+            <button id="reg-btn" class="btn">&#9654; Open Account</button>
+            <p class="form-msg" id="reg-msg"></p>
+        </div>
+    </div>
+    <div class="terminal-col">
+        <div class="panel">
+            <div class="form-legend">&#9654; SIGN IN</div>
+            <input id="log-user" class="form-control" placeholder="Handle" autocomplete="off">
+            <input id="log-pass" class="form-control" type="password" placeholder="Password" autocomplete="current-password">
+            <button id="log-btn" class="btn btn-alt">&#9654; Sign In</button>
+            <p class="form-msg" id="log-msg"></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const REGISTER = `mutation ($u: String!, $p: String!) {
+  register(username: $u, password: $p) { success message token account { handle } }
+}`;
+const LOGIN = `mutation ($u: String!, $p: String!) {
+  login(username: $u, password: $p) { success message token account { handle } }
+}`;
+
+function handleAuth(payload, msgEl) {
+    if (!payload) { msgEl.textContent = 'Transport error — try again.'; return; }
+    if (payload.errors) { msgEl.textContent = payload.errors[0].message; return; }
+    const res = payload.data.register || payload.data.login;
+    msgEl.textContent = res.message;
+    if (res.success && res.token) {
+        TM.setAuth(res.token, res.account.handle);
+        msgEl.classList.add('ok');
+        setTimeout(() => { window.location.href = '/checkout'; }, 700);
+    }
+}
+
+document.getElementById('reg-btn').addEventListener('click', async () => {
+    const u = document.getElementById('reg-user').value.trim();
+    const p = document.getElementById('reg-pass').value;
+    const data = await TM.gql(REGISTER, { u, p });
+    handleAuth(data, document.getElementById('reg-msg'));
+});
+
+document.getElementById('log-btn').addEventListener('click', async () => {
+    const u = document.getElementById('log-user').value.trim();
+    const p = document.getElementById('log-pass').value;
+    const data = await TM.gql(LOGIN, { u, p });
+    handleAuth(data, document.getElementById('log-msg'));
+});
+</script>
+{% endblock %}

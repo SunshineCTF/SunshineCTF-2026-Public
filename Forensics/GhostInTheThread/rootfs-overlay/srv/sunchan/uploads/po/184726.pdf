@@ -1,0 +1,21 @@
+%!PS-Adobe-3.0
+%%Title: Folding guide
+%%Creator: SunChan upload fixture
+%%Pages: 1
+%%BoundingBox: 0 0 612 792
+%%Document-ID: po-184726
+%%Incident-Replay: exploit trigger removed; stage metadata preserved
+%%Stage2-Action: download
+%%Stage2-URL-Base64: aHR0cDovL2Fzc2V0cy5zdW5jaGFuLmludmFsaWQvcmVzb3VyY2VzL2dzLXJlc291cmNlLmJpbg==
+%%Stage2-Destination: /var/tmp/sunchan-downloads/gs-resource.bin
+%%Stage2-SHA256: 3cf1f62fe43202b9d0fc1ded2776fe7d40001d3fd6c8d23b53550d8edf0f3500
+%%EndComments
+/Helvetica-Bold findfont 20 scalefont setfont
+72 720 moveto (Folding Guide) show
+/Helvetica findfont 11 scalefont setfont
+72 690 moveto (1. Fold the square diagonally.) show
+72 670 moveto (2. Open it and fold the opposite diagonal.) show
+72 650 moveto (3. Bring all four corners toward the center.) show
+newpath 72 520 moveto 180 628 lineto 288 520 lineto 180 412 lineto closepath stroke
+showpage
+%%EOF

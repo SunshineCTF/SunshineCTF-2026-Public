@@ -1,0 +1,8 @@
+# safe_house — writeup
+
+0. Reverse `service` (single binary, forks a privileged broker child over socketpair fd 3). The broker uses a 4-byte XOR-obfuscated IPC header (key = hash of `getpid()` before fork) with ops PING/STORE/LOAD/INFO. `LOAD` only checks `handle >= N_PUBLIC`; the handle is a signed `int32_t`.
+1. Overflow `report[64]` in `SUBMIT` — size is cast to `uint8_t` (max 255); offset to saved RIP is `0x48`. `service` is no-PIE/no-canary/full-RELRO, so gadgets are fixed but GOT is read-only.
+2. No `pop rdx; ret` exists. The only rdx control is `out()`'s tail-call at `0x401bd1`: `pop rbx; mov rdx, rax; jmp write@plt`. Set `notes[0]` to 63 chars, then ROP `strlen(notes)` → rax=63 → rdx gadget → `write(1, &session_key, 63)`. This sets rdx=63 for every subsequent call (glibc preserves rdx through thin syscall wrappers) and leaks `session_key` from BSS, making the solve PID-independent.
+3. Continue the chain: `read(0, notes, 63)` to receive a crafted IPC message from the player → `write(3, notes, 63)` to the broker → `read(3, notes, 63)` the reply → `write(1, notes, 63)` back to the player. The 55 bytes of 'A' padding after the 8-byte message cause the broker's next `recv_msg` to fail on a garbage header, so it exits after responding.
+4. Send a `LOAD` with a negative handle (XOR'd with the leaked key): opcode `0x03`, length `4` (BE), payload `int32 = -4` (LE). Since `public_slots = &slots[4]`, `public_slots[-4] == slots[0]` — the pre-opened SYSTEM slot holding the flag.
+5. The broker `pread`s that fd and returns the flag contents in the XOR'd reply; decode with the leaked key.

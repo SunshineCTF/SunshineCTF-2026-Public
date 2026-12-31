@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Perpetual Forecast Console &middot; Punxsutawney Orbital Weather Authority</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+  <div class="sky" aria-hidden="true">
+    <span class="starburst starburst--a"></span>
+    <span class="starburst starburst--b"></span>
+  </div>
+
+  <div class="shell">
+
+    <header class="rail">
+      <span class="rail__mark" aria-hidden="true"></span>
+      <p class="rail__name">Punxsutawney Orbital Weather Authority</p>
+      <p class="rail__sub">Perpetual Forecast Console &middot; Bureau of Recurrent Meteorology</p>
+    </header>
+
+    <main class="deck">
+
+      <!-- The date card. It has read FEB 2 since the station went up. -->
+      <section class="pod pod--date">
+        <div class="orbit" aria-hidden="true"><span></span></div>
+        <p class="pod__kicker">Forecast for</p>
+        <p class="datecard">
+          <span class="datecard__mon">Feb</span>
+          <span class="datecard__day">2</span>
+        </p>
+        <p class="pod__iter">
+          Iteration
+          <strong>&numero;&thinsp;{{ observation.iteration if observation and observation.iteration else '----' }}</strong>
+        </p>
+      </section>
+
+      <section class="pod pod--verdict">
+        {% if observation %}
+          <p class="pod__kicker">Shadow report</p>
+          <p class="verdict">{{ 'Shadow cast' if observation.shadow_seen else 'No shadow' }}</p>
+          <p class="verdict__note">
+            {% if observation.weeks_of_winter %}
+              {{ observation.weeks_of_winter }} more weeks of winter.
+            {% else %}
+              An early spring. Allegedly.
+            {% endif %}
+          </p>
+          <p class="advisory">{{ observation.advisory }}</p>
+        {% else %}
+          <p class="pod__kicker">Shadow report</p>
+          <p class="verdict verdict--dim">Unavailable</p>
+          <p class="verdict__note">The station is not reporting an observation.</p>
+        {% endif %}
+      </section>
+
+      {% if observation %}
+      <section class="readings">
+        <h2 class="readings__title">Surface conditions</h2>
+        <div class="grid">
+          <div class="stat">
+            <p class="stat__label">Temperature</p>
+            <p class="stat__value">{{ observation.temperature_f }}<span class="stat__unit">&deg;F</span></p>
+          </div>
+          <div class="stat">
+            <p class="stat__label">Wind</p>
+            <p class="stat__value">{{ observation.wind_mph }}<span class="stat__unit">mph</span></p>
+          </div>
+          <div class="stat">
+            <p class="stat__label">Pressure</p>
+            <p class="stat__value">{{ observation.pressure_mb }}<span class="stat__unit">mb</span></p>
+          </div>
+          <div class="stat">
+            <p class="stat__label">Humidity</p>
+            <p class="stat__value">{{ observation.humidity_pct }}<span class="stat__unit">%</span></p>
+          </div>
+          <div class="stat">
+            <p class="stat__label">Visibility</p>
+            <p class="stat__value">{{ observation.visibility_mi }}<span class="stat__unit">mi</span></p>
+          </div>
+          <div class="stat stat--wide">
+            <p class="stat__label">Sky</p>
+            <p class="stat__value stat__value--text">{{ observation.sky }}</p>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="diag">
+        <div class="diag__head">
+          <h2 class="diag__title">Station feed</h2>
+          <p class="diag__state">
+            <span class="lamp {{ 'lamp--fault' if error else 'lamp--ok' }}" aria-hidden="true"></span>
+            {{ 'Fault' if error else 'Nominal' }}
+          </p>
+        </div>
+
+        <dl class="diag__meta">
+          <dt>Station</dt>
+          <dd>{{ observation.station if observation and observation.station else 'PUNX-1' }}</dd>
+        </dl>
+
+        {% if error %}
+          <p class="fault">{{ error }}</p>
+        {% endif %}
+
+        <p class="diag__label">Raw telemetry</p>
+        <pre class="tape">{{ raw if raw else '(no data returned)' }}</pre>
+      </section>
+
+    </main>
+
+    <footer class="colophon">
+      <span class="colophon__rule" aria-hidden="true"></span>
+      <p>Punxsutawney Orbital Weather Authority &middot; Est. 1962 &middot; Tomorrow, Today</p>
+      <span class="colophon__rule" aria-hidden="true"></span>
+    </footer>
+
+  </div>
+
+  <!-- ops: console pulls station JSON at boot from http://127.0.0.1:8000/feed.
+       override it with feed=<url> when PUNX-1 is down and you need to point at
+       a spare station. manual override panel below, re-enable it next outage.
+       remove before public launch.
+
+  <form class="override" action="/" method="post">
+    <label for="feed">Station feed URL</label>
+    <input id="feed" name="feed" type="text" size="60" value="http://127.0.0.1:8000/feed">
+    <button type="submit">Load station</button>
+  </form>
+  -->
+  <!-- feed-debug: source={{ feed_url }} bytes={{ raw_len }} -->
+</body>
+</html>

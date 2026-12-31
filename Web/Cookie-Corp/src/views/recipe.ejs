@@ -1,0 +1,59 @@
+<%- include('partials/head', { title: 'CookieCorp | Batch', user: user }) %>
+
+<% if (!recipe) { %>
+  <div class="panel"><h1>Batch not found</h1><p class="small-note">This batch does not exist or is not yours.</p><a class="btn" href="/dashboard">Back to Console</a></div>
+<% } else { %>
+<div class="panel">
+  <span class="tag">Batch <%= recipe.id %></span>
+  <h1><%= recipe.title %></h1>
+  <p>Status: <span class="pill <%= recipe.status %>"><%= recipe.status %></span>
+     &nbsp; Ingredients: <%= recipe.ingredients.length %></p>
+
+  <p>
+    <a class="btn small" href="/review/<%= recipe.id %>">Inspector's-eye view &raquo;</a>
+    <span class="small-note">See exactly how the Quality Inspector loads this batch into the mixer.</span>
+  </p>
+
+  <% if (recipe.seal === 'chief') { %>
+    <div class="seal gold">
+      <div style="font-family:'Audiowide';font-size:20px;color:#8a6d00">&#9733; CHIEF'S GOLDEN SEAL &#9733;</div>
+      <div class="small-note">Certified by the CookieCorp Chief. Reward attached:</div>
+      <div class="flag"><%= recipe.flag %></div>
+    </div>
+  <% } else if (recipe.seal === 'reviewed') { %>
+    <div class="seal">
+      <div style="font-family:'Audiowide';color:var(--teal-deep)">STANDARD SEAL</div>
+      <div class="small-note">Batch reviewed by an inspector. No golden seal awarded.</div>
+    </div>
+  <% } else if (recipe.status === 'queued' || recipe.status === 'reviewing') { %>
+    <div class="seal"><div class="small-note">Awaiting inspector verdict... refresh this page.</div></div>
+  <% } %>
+
+  <% if (recipe.status === 'draft') { %>
+    <p><button class="btn coral" onclick="submitRecipe()">Submit for Review</button></p>
+    <div id="msg"></div>
+  <% } else { %>
+    <p><a class="btn small" href="#" onclick="location.reload();return false;">Refresh</a></p>
+  <% } %>
+
+  <h2>Ingredient Sheet</h2>
+  <table>
+    <tr><th>#</th><th>Ingredient (cookie name)</th><th>Amount (value)</th></tr>
+    <% recipe.ingredients.forEach(function (ing, i) { %>
+      <tr><td><%= i + 1 %></td><td><%= ing.name %></td><td><%= ing.value %></td></tr>
+    <% }); %>
+  </table>
+</div>
+
+<script>
+async function submitRecipe() {
+  const r = await fetch('/api/recipe/<%= recipe.id %>/submit', { method: 'POST' });
+  const data = await r.json().catch(() => ({}));
+  const el = document.getElementById('msg');
+  if (r.status === 200) { el.innerHTML = '<div class="msg ok">Submitted for review. Refresh in a moment.</div>'; setTimeout(() => location.reload(), 2500); }
+  else { el.innerHTML = '<div class="msg bad">' + (data.error || 'error') + '</div>'; }
+}
+</script>
+<% } %>
+
+<%- include('partials/foot') %>

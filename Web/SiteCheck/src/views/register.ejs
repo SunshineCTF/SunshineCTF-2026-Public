@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<section class="panel narrow">
+  <div class="panel-glow"></div>
+  <h1 class="display">Enlist with the Fleet</h1>
+  <p class="lede">Every inspector gets a personnel file and a personal diagnostics console.</p>
+  <% if (error) { %><div class="alert"><%= error %></div><% } %>
+  <form action="/register" method="post" class="stack">
+    <label>Callsign<input name="username" autocomplete="username" required></label>
+    <label>Passphrase<input name="password" type="password" autocomplete="new-password" required></label>
+    <button class="btn primary" type="submit">Request Clearance ▸</button>
+  </form>
+  <p class="muted">Already enlisted? <a href="/login">Sign in</a>.</p>
+</section>
+<%- include('partials/foot') %>

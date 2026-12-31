@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Checkout | TOMORROW-MART{% endblock %}
+
+{% block content %}
+<h2 class="section-head">Checkout</h2>
+<p class="subtitle">
+    Review your cart, drop in a promo code if you've got one, and settle up with
+    FutureBank at the push of a button.
+</p>
+
+<div id="signin-note" class="filter-note" style="display:none">
+    You're not signed in yet. <a href="/account">Open a FutureBank account</a> to
+    check out &mdash; new customers get 500 starter credits!
+</div>
+
+<div class="checkout-wrap">
+    <div id="cart-view"></div>
+
+    <div class="checkout-controls" id="controls" style="display:none">
+        <label class="form-legend" for="promo">PROMO CODE (optional)</label>
+        <input id="promo" class="form-control" placeholder="e.g. SCOUT-10" autocomplete="off">
+        <button id="place" class="btn">&#9654; Place Order</button>
+    </div>
+
+    <div id="receipt"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const LISTINGS_Q = '{ listings { id title priceCredits condition seller } }';
+const PLACE = `mutation ($id: ID!, $promo: String) {
+  placeOrder(listingId: $id, promoCode: $promo) {
+    success message listingId pricePaid flag
+  }
+}`;
+
+let CATALOG = {};
+
+function fmt(n) { return Number(n).toLocaleString(); }
+
+async function loadCatalog() {
+    const data = await TM.gql(LISTINGS_Q);
+    (data.data.listings || []).forEach((l) => { CATALOG[l.id] = l; });
+}
+
+function renderCart() {
+    const cart = TM.getCart();
+    const view = document.getElementById('cart-view');
+    const controls = document.getElementById('controls');
+
+    if (!cart.length) {
+        view.innerHTML = '<p class="hint-line">Your cart is empty. ' +
+            '<a href="/">Back to the storefront &raquo;</a></p>';
+        controls.style.display = 'none';
+        return;
+    }
+
+    let total = 0;
+    let rows = '';
+    cart.forEach((id, i) => {
+        const item = CATALOG[id];
+        if (!item) return;
+        total += item.priceCredits;
+        rows +=
+            '<div class="cart-row">' +
+                '<div><div class="cart-title">' + item.title + '</div>' +
+                '<div class="cart-sub">LOT #' + item.id + ' &middot; ' + item.condition + '</div></div>' +
+                '<div class="cart-price">' + fmt(item.priceCredits) + ' cr</div>' +
+                '<button class="cart-remove" data-i="' + i + '" title="Remove">&times;</button>' +
+            '</div>';
+    });
+
+    view.innerHTML =
+        '<div class="cart-box">' + rows +
+            '<div class="cart-total"><span>Subtotal</span><span>' + fmt(total) + ' cr</span></div>' +
+        '</div>';
+    controls.style.display = 'block';
+
+    view.querySelectorAll('.cart-remove').forEach((b) => {
+        b.addEventListener('click', () => {
+            TM.removeFromCart(Number(b.dataset.i));
+            TM.renderHeader();
+            renderCart();
+        });
+    });
+}
+
+async function placeOrder() {
+    const promo = document.getElementById('promo').value.trim() || null;
+    const cart = TM.getCart();
+    const receiptEl = document.getElementById('receipt');
+    receiptEl.innerHTML = '<p class="hint-line">Settling with FutureBank&hellip;</p>';
+
+    const settled = [];   // indices that succeeded
+    let lines = '';
+    let flag = null;
+
+    for (let i = 0; i < cart.length; i++) {
+        const data = await TM.gql(PLACE, { id: cart[i], promo });
+        if (data.errors) {
+            lines += '<div class="receipt-line bad">' + data.errors[0].message + '</div>';
+            continue;
+        }
+        const r = data.data.placeOrder;
+        lines += '<div class="receipt-line ' + (r.success ? 'good' : 'bad') + '">' + r.message + '</div>';
+        if (r.success) settled.push(i);
+        if (r.flag) flag = r.flag;
+    }
+
+    // Keep only the items that did NOT settle.
+    TM.setCart(cart.filter((_, i) => !settled.includes(i)));
+    TM.renderHeader();
+    renderCart();
+
+    let html = '<div class="receipt-box"><div class="form-legend">&#9654; RECEIPT</div>' + lines;
+    if (flag) {
+        html += '<div class="flag-box">🏆 The sealed deed is yours!<br><span class="flag">' +
+            flag + '</span></div>';
+    }
+    html += '</div>';
+    receiptEl.innerHTML = html;
+}
+
+(async function init() {
+    if (!TM.getToken()) document.getElementById('signin-note').style.display = 'block';
+    await loadCatalog();
+    renderCart();
+    document.getElementById('place').addEventListener('click', placeOrder);
+})();
+</script>
+{% endblock %}

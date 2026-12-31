@@ -1,0 +1,14 @@
+TARGET := robocall
+
+NX := 1
+ASLR := 1
+# RELRO := 1
+# CANARY := 1
+# STRIP := 1
+# DEBUG := 1
+
+PUBLISH_BUILD := $(TARGET)
+
+DOCKER_IMAGE := robocall
+DOCKER_PORTS := 26199
+DOCKER_TIMELIMIT := 300

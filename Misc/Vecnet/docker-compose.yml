@@ -1,0 +1,91 @@
+services:
+  apache:
+    build:
+      context: ./src/www
+    ports:
+      - "${APACHE_PORT:-80}:80"
+    environment:
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-http://localhost}"
+      PUBLIC_HOST: "${PUBLIC_HOST:-localhost}"
+      MAILHOG_PORT: "${MAILHOG_PORT:-8025}"
+      CHROMA_PORT: "${CHROMA_PORT:-8000}"
+    init: true
+    restart: "on-failure:5"
+    stop_grace_period: 10s
+    cpus: "${APACHE_CPUS:-0.50}"
+    mem_limit: "${APACHE_MEMORY:-256m}"
+    pids_limit: ${APACHE_PIDS:-64}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  mailhog:
+    build:
+      context: ./src/mailhog
+    volumes:
+      - ./src/mailhog/auth:/auth:ro
+    environment:
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-http://localhost}"
+      PUBLIC_HOST: "${PUBLIC_HOST:-localhost}"
+    ports:
+      - "${MAILHOG_PORT:-8025}:8025"
+    init: true
+    restart: "on-failure:5"
+    stop_grace_period: 10s
+    cpus: "${MAILHOG_CPUS:-0.50}"
+    mem_limit: "${MAILHOG_MEMORY:-128m}"
+    pids_limit: ${MAILHOG_PIDS:-64}
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  chromadb:
+    image: chromadb/chroma@sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6
+    volumes:
+      - ./src/chroma:/data
+    networks:
+      - chroma-backend
+    environment:
+      ANONYMIZED_TELEMETRY: "FALSE"
+    init: true
+    restart: "on-failure:5"
+    stop_grace_period: 20s
+    cpus: "${CHROMA_CPUS:-1.00}"
+    mem_limit: "${CHROMA_MEMORY:-512m}"
+    pids_limit: ${CHROMA_PIDS:-128}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+  chroma-proxy:
+    build:
+      context: ./src/chroma-proxy
+    ports:
+      - "${CHROMA_PORT:-8000}:8000"
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    networks:
+      - default
+      - chroma-backend
+    init: true
+    restart: "on-failure:5"
+    stop_grace_period: 10s
+    cpus: "${CHROMA_PROXY_CPUS:-0.50}"
+    mem_limit: "${CHROMA_PROXY_MEMORY:-128m}"
+    pids_limit: ${CHROMA_PROXY_PIDS:-64}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8000/api/v2/heartbeat"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+networks:
+  chroma-backend:
+    internal: true

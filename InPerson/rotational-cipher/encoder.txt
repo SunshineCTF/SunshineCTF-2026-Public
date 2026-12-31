@@ -1,0 +1,1 @@
+https://gchq.github.io/CyberChef/#recipe=Substitute('abcdefghijklmnopqrstuvwxyz','PIFVSCAQLOUEZGBTJYXDHRKMNW',false)To_Hex('Space',0)Substitute('abcdefghijklmnopqrstuvwxyz','PIFVSCAQLOUEZGBTJYXDHRKMNW',false)&input=c3Vue3N1YnN0aXR1dGlvbl9jaXBoZXJfbWFkbmVzc30

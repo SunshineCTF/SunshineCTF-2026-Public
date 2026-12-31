@@ -1,0 +1,12 @@
+From: Greg Roberts <gregr@vecnet.io>
+To: Steve <steve@vecnet.io>
+Subject: Re Vector Database Breaches
+
+Steve,
+
+I appreciate your proactivism with our security. Rest assured, though, that we use highly sophisticated models that an attacker would have a hell of a hard time trying to de-obfuscate.
+
+Regardless, our ChromaDB database is not exposed to the open Internet, and is only accessible on our local servers, served with proper authentication to our web interface.
+
+Greg
+Sysadmin, VecNet LLC

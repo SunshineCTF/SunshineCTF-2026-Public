@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{% if article %}{{ article.title }}{% else %}Column Not Found{% endif %} :: CHROME HORIZON{% endblock %}
+
+{% block content %}
+{% if not_found %}
+    <div class="section-rule"><span>Column Not Found</span></div>
+    <div class="filter-note">
+        We searched the archives and came up empty. That column may have been
+        pulled before the presses rolled. <a href="{{ url_for('index') }}">Return to the front page.</a>
+    </div>
+
+{% else %}
+<article class="story">
+    <div class="dept">{{ article.kicker }} &middot; {{ article.date }}</div>
+    <h1 class="story-title">{{ article.title }}</h1>
+    <p class="story-dek">{{ article.dek }}</p>
+    <div class="story-meta">
+        <span class="byline">By {{ article.author }}</span>
+        {% if article.readtime %}<span class="byline">Reading time &middot; {{ article.readtime }}</span>{% endif %}
+    </div>
+
+    <div class="plate story-plate">
+        <img class="plate-photo" src="{{ url_for('images', filename=article.image) }}"
+             alt="{{ article.title }}">
+        <div class="plate-caption">{{ article.kicker }} &mdash; Plate {{ article.plate }}</div>
+    </div>
+
+    {% if gated %}
+        {# Teaser only — the full body is withheld server-side. The first two
+           paragraphs fade out beneath an inescapable subscription wall. #}
+        <div class="story-body story-teaser">
+            {% for para in article.body[:2] %}
+                {% if loop.first %}
+                    <p class="story-lede">{{ para }}</p>
+                {% else %}
+                    <p>{{ para }}</p>
+                {% endif %}
+            {% endfor %}
+            <div class="teaser-fade"></div>
+        </div>
+    {% else %}
+        <div class="story-body">
+            {% for para in article.body %}
+                {% if loop.first %}
+                    <p class="story-lede">{{ para }}</p>
+                {% elif article.pull and loop.index == 3 %}
+                    <blockquote class="pull-quote">{{ article.pull }}</blockquote>
+                    <p>{{ para }}</p>
+                {% else %}
+                    <p>{{ para }}</p>
+                {% endif %}
+            {% endfor %}
+            <div class="story-end">&#10022;&nbsp;&#10022;&nbsp;&#10022;</div>
+        </div>
+        <p class="closing-line"><a href="{{ url_for('index') }}">&larr; Back to the front page</a></p>
+    {% endif %}
+</article>
+
+{% if gated %}
+<div class="paywall-overlay" id="paywall-overlay" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+    <div class="paywall-modal">
+        <div class="paywall-badge">&#9733;&nbsp;Members Only&nbsp;&#9733;</div>
+        <div class="paywall-title" id="pw-title">You&rsquo;re reading a subscriber column</div>
+        <p>
+            Enjoying <em>{{ article.title }}</em>? The rest is reserved for
+            pass-holding readers of <em>Chrome Horizon</em>. A reader pass is
+            <strong>free</strong> and takes but a moment &mdash; then the full
+            story is yours.
+        </p>
+        <a class="btn paywall-btn" href="{{ url_for('login') }}">Claim a Free Reader Pass</a>
+        <p class="paywall-foot">Already a subscriber? Your pass unlocks this page automatically.</p>
+    </div>
+</div>
+<script>
+    (function () {
+        var lock = function () {
+            document.documentElement.style.overflow = 'hidden';
+            document.body.style.overflow = 'hidden';
+        };
+        lock();
+        window.addEventListener('pageshow', lock);
+        window.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); }
+        }, true);
+        var cta = document.querySelector('.paywall-btn');
+        if (cta) { try { cta.focus(); } catch (err) {} }
+    })();
+</script>
+{% endif %}
+{% endif %}
+{% endblock %}

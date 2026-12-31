@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiteCheck // Orbital Diagnostics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="starfield"></div>
+<header class="topbar">
+  <a class="brand" href="/dashboard">
+    <span class="brand-mark">◉</span> SiteCheck
+    <span class="brand-sub">ORBITAL DIAGNOSTICS · EST. 2062</span>
+  </a>
+  <nav class="topnav">
+    <% if (typeof user !== 'undefined' && user) { %>
+      <a href="/dashboard">Console</a>
+      <a href="/profile">Personnel File</a>
+      <span class="chip">◈ <%= user.username %></span>
+      <form action="/logout" method="post" class="inline"><button class="linkbtn" type="submit">Disembark</button></form>
+    <% } else { %>
+      <a href="/login">Sign In</a>
+      <a href="/register">Enlist</a>
+    <% } %>
+  </nav>
+</header>
+<main class="shell">

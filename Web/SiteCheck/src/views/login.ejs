@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<section class="panel narrow">
+  <div class="panel-glow"></div>
+  <h1 class="display">Welcome back, Inspector</h1>
+  <p class="lede">Access the SiteCheck console to run orbital diagnostics on any world-wide-web address.</p>
+  <% if (error) { %><div class="alert"><%= error %></div><% } %>
+  <form action="/login" method="post" class="stack">
+    <label>Callsign<input name="username" autocomplete="username" required></label>
+    <label>Passphrase<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit">Engage ▸</button>
+  </form>
+  <p class="muted">No credentials yet? <a href="/register">Enlist with the fleet</a>.</p>
+</section>
+<%- include('partials/foot') %>

@@ -1,0 +1,1 @@
+Print out the cards at career village. They have the flags at the bottom.

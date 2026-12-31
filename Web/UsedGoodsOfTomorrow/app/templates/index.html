@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block container_class %}container-wide{% endblock %}
+
+{% block content %}
+<div class="api-banner">
+    <div class="api-banner-title">&#9733; WELCOME TO TOMORROW-MART</div>
+    <p>
+        It's the space age &mdash; shopping couldn't be easier! Open a free
+        <strong>FutureBank</strong> account, load up your cart, and check out at
+        the push of a button. New scouts get <strong>500 starter credits</strong>
+        on the house. Got your eye on the crown jewel in Lot&nbsp;#4042? Add it
+        to your cart and see if your credits stretch that far&hellip;
+    </p>
+</div>
+
+<h2 class="section-head">Today's Classifieds</h2>
+
+<div class="listing-grid">
+    {% for item in listings %}
+    <div class="listing-card{% if item.id == '4042' %} listing-prize{% endif %}">
+        {% if item.image %}
+        <div class="listing-photo">
+            <img src="{{ url_for('listing_image', filename=item.image) }}" alt="{{ item.title }}" loading="lazy">
+        </div>
+        {% endif %}
+        <div class="listing-lot">LOT #{{ item.id }}</div>
+        <div class="listing-title">{{ item.title }}</div>
+        <div class="listing-cond">{{ item.condition }}</div>
+        <div class="listing-desc">{{ item.description }}</div>
+        <div class="listing-foot">
+            <span class="listing-price">{{ '{:,}'.format(item.priceCredits) }} cr</span>
+            <span class="listing-seller">{{ item.seller }}</span>
+        </div>
+        <button class="btn btn-add" data-id="{{ item.id }}" data-title="{{ item.title }}">
+            &#9654; Add to Cart
+        </button>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.btn-add').forEach((b) => {
+    b.addEventListener('click', () => {
+        TM.addToCart(b.dataset.id);
+        TM.renderHeader();
+        TM.toast('🛒 You added “' + b.dataset.title + '” to cart');
+    });
+});
+</script>
+{% endblock %}

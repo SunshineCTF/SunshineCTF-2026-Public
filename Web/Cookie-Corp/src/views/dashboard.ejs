@@ -1,0 +1,37 @@
+<%- include('partials/head', { title: 'CookieCorp | My Console', user: user }) %>
+
+<div class="panel">
+  <span class="tag">Baker Console</span>
+  <h1>Welcome back, <%= user.username %></h1>
+  <p class="small-note">Inspector queue depth: <%= queue %> batch(es) awaiting review.</p>
+  <a class="btn primary" href="/builder">+ New Batch</a>
+</div>
+
+<div class="panel">
+  <h2>My Batches</h2>
+  <% if (!recipes.length) { %>
+    <p class="small-note">No batches yet. Head to the Fabricator to design your first cookie.</p>
+  <% } else { %>
+    <table>
+      <tr><th>Batch</th><th>Ingredients</th><th>Status</th><th>Seal</th><th></th></tr>
+      <% recipes.forEach(function (r) { %>
+        <tr>
+          <td><%= r.title %></td>
+          <td><%= r.ingredients.length %></td>
+          <td><span class="pill <%= r.status %>"><%= r.status %></span></td>
+          <td>
+            <% if (r.seal === 'chief') { %><b style="color:#b8860b">GOLDEN</b>
+            <% } else if (r.seal === 'reviewed') { %>standard
+            <% } else { %>&mdash;<% } %>
+          </td>
+          <td>
+            <a class="btn small" href="/recipe/<%= r.id %>">View</a>
+            <a class="btn small" href="/review/<%= r.id %>">Inspect</a>
+          </td>
+        </tr>
+      <% }); %>
+    </table>
+  <% } %>
+</div>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block container_class %}container-wide{% endblock %}
+
+{% block content %}
+<div class="editors-note">
+    <div class="editors-note-title">From the Editor's Chair</div>
+    <p>
+        The driveway of tomorrow has never looked finer. Claim a complimentary
+        <strong>reader pass</strong> and enjoy every column in this month's
+        edition, gratis. Working the beat yourself? The
+        <a href="{{ url_for('admin') }}">Editor's Desk</a> holds the embargoed
+        proofs &mdash; but that room is for <em>editors</em> alone.
+    </p>
+</div>
+
+{% set lead = articles[0] %}
+<article class="lead">
+    <a class="plate-link" href="{{ url_for('article', article_id=lead.id) }}">
+        <div class="plate">
+            <img class="plate-photo" src="{{ url_for('images', filename=lead.image) }}"
+                 alt="{{ lead.title }}" loading="lazy">
+            <div class="plate-caption">{{ lead.kicker }} &mdash; Plate {{ lead.plate }}</div>
+        </div>
+    </a>
+    <div class="dept">{{ lead.kicker }} &middot; {{ lead.date }}</div>
+    <h2 class="lead-title">
+        <a class="title-link" href="{{ url_for('article', article_id=lead.id) }}">{{ lead.title }}</a>
+    </h2>
+    <p class="lead-dek">{{ lead.dek }}</p>
+    <div class="article-foot">
+        <a class="read-more" href="{{ url_for('article', article_id=lead.id) }}">Continue Reading &rarr;</a>
+        <span class="byline">By {{ lead.author }}</span>
+    </div>
+</article>
+
+<div class="section-rule"><span>The Latest Editions</span></div>
+
+<div class="article-grid">
+    {% for a in articles[1:] %}
+    <article class="article">
+        <a class="plate-link" href="{{ url_for('article', article_id=a.id) }}">
+            <div class="plate">
+                <img class="plate-photo" src="{{ url_for('images', filename=a.image) }}"
+                     alt="{{ a.title }}" loading="lazy">
+                <div class="plate-caption">{{ a.kicker }} &mdash; Plate {{ a.plate }}</div>
+            </div>
+        </a>
+        <div class="dept">{{ a.kicker }} &middot; {{ a.date }}</div>
+        <h3 class="article-title">
+            <a class="title-link" href="{{ url_for('article', article_id=a.id) }}">{{ a.title }}</a>
+        </h3>
+        <p class="article-excerpt">{{ a.dek }}</p>
+        <div class="article-foot">
+            <a class="read-more" href="{{ url_for('article', article_id=a.id) }}">Read &rarr;</a>
+            <span class="byline">By {{ a.author }}</span>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+
+<p class="closing-line">
+    A fresh edition every month. Editors may sign in at the
+    <a href="{{ url_for('admin') }}">Editor's Desk</a> to reach the proofs still
+    awaiting the presses.
+</p>
+{% endblock %}

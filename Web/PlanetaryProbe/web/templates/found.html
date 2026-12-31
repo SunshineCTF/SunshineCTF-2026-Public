@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block dialstate %}is-carrier{% endblock %}
+{% block content %}
+<section class="readout readout--carrier" role="status">
+  <p class="readout__stamp">Signal detected</p>
+  <p class="readout__body">Carrier locked. Telemetry indicates a planetary match on the transmitted designation.</p>
+  <p class="readout__strip">NEEDLE&nbsp;RIGHT&nbsp;OF&nbsp;ZERO &nbsp;&middot;&nbsp; CARRIER&nbsp;PRESENT</p>
+</section>
+{% endblock %}

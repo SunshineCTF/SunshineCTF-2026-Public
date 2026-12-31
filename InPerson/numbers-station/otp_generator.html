@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One-Time Pad XOR Generator | CTF Toolkit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0d12;
+            --panel-bg: #121721;
+            --panel-border: #1e293b;
+            --accent-amber: #ffb000;
+            --accent-amber-glow: rgba(255, 176, 0, 0.25);
+            --accent-green: #00ff66;
+            --accent-green-glow: rgba(0, 255, 102, 0.2);
+            --text-primary: #e2e8f0;
+            --text-muted: #94a3b8;
+            --font-mono: 'Share Tech Mono', monospace;
+            --font-sans: 'Inter', system-ui, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            padding: 24px;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(15, 23, 42, 0.8), var(--bg-dark)),
+                linear-gradient(rgba(255, 176, 0, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 176, 0, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 20px 20px, 20px 20px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        header {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            padding: 20px 24px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-amber);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            color: var(--accent-amber);
+            letter-spacing: 1px;
+        }
+
+        .badge {
+            font-family: var(--font-mono);
+            background: rgba(255, 176, 0, 0.1);
+            color: var(--accent-amber);
+            border: 1px solid var(--accent-amber);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .panel h2 {
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            color: var(--accent-amber);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        textarea {
+            background: #080b10;
+            border: 1px solid var(--panel-border);
+            color: var(--accent-amber);
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            padding: 14px;
+            border-radius: 6px;
+            outline: none;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea:focus {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 10px var(--accent-amber-glow);
+        }
+
+        .btn-main {
+            background: var(--accent-amber);
+            color: #000;
+            border: none;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 1.05rem;
+            padding: 14px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: filter 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-main:hover {
+            filter: brightness(1.15);
+            box-shadow: 0 0 15px var(--accent-amber-glow);
+        }
+
+        .btn-main:active {
+            transform: scale(0.99);
+        }
+
+        .btn-secondary {
+            background: #1a2230;
+            color: var(--text-primary);
+            border: 1px solid var(--panel-border);
+            padding: 6px 12px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-amber);
+            color: var(--accent-amber);
+        }
+
+        .output-card {
+            background: #080b10;
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .output-title {
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            color: var(--accent-green);
+        }
+
+        .hex-box {
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            color: var(--accent-green);
+            background: #040609;
+            border: 1px solid rgba(0, 255, 102, 0.2);
+            padding: 12px 14px;
+            border-radius: 4px;
+            word-break: break-all;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .key-hex-box {
+            color: var(--accent-amber);
+            border-color: rgba(255, 176, 0, 0.2);
+        }
+
+        .info-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        footer {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 ONE-TIME PAD <span>XOR GENERATOR</span></h1>
+            <div class="badge">SECURE CRYPTO TOOL</div>
+        </header>
+
+        <main class="panel">
+            <h2>
+                <span>📝 Input Message</span>
+                <span id="byte-counter" class="info-text">0 bytes</span>
+            </h2>
+
+            <div class="form-group">
+                <label for="message-input">Enter Secret Message (Multilines & Special Characters Allowed):</label>
+                <textarea id="message-input" placeholder="Type or paste your secret message here...">MEET AT DOCK FOUR
+ATTENTION AGENT 470
+FLAG{CTF_ONE_TIME_PAD_XOR}</textarea>
+            </div>
+
+            <button type="button" id="btn-generate" class="btn-main">
+                <span>⚡</span> Generate Secure One-Time Pad & XOR Hex
+            </button>
+
+            <!-- Output Section -->
+            <div id="output-section" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
+                
+                <!-- Random Key Output -->
+                <div class="output-card">
+                    <div class="output-header">
+                        <span class="output-title" style="color: var(--accent-amber);">🔑 Generated Secure Random Key (Hex):</span>
+                        <button type="button" class="btn-secondary" id="btn-copy-key">Copy Key Hex</button>
+                    </div>
+                    <div class="hex-box key-hex-box" id="key-hex-output">---</div>
+                    <div class="info-text" id="key-info">Cryptographically generated using window.crypto.getRandomValues()</div>
+                </div>
+
+                <!-- XOR Ciphertext Output -->
+                <div class="output-card">
+                    <div class="output-header">
+                        <span class="output-title">🔒 XOR Ciphertext Output (Hex):</span>
+                        <button type="button" class="btn-secondary" id="btn-copy-cipher">Copy Cipher Hex</button>
+                    </div>
+                    <div class="hex-box" id="cipher-hex-output">---</div>
+                    <div class="info-text">Result of (Input Bytes XOR Key Bytes) exported as Hexadecimal</div>
+                </div>
+
+                <!-- Verification Box -->
+                <div class="output-card" style="border-color: rgba(255, 255, 255, 0.1);">
+                    <div class="output-header">
+                        <span class="output-title" style="color: var(--text-primary);">✅ Decryption Verification Check:</span>
+                    </div>
+                    <div class="hex-box" id="verify-output" style="color: var(--text-primary); font-size: 0.95rem;">---</div>
+                    <div class="info-text">Verifies (Ciphertext Hex XOR Key Hex) restores the exact original message.</div>
+                </div>
+
+            </div>
+        </main>
+
+        <footer>
+            Antigravity One-Time Pad Generator • Cryptographically Secure Byte-Level XOR Engine
+        </footer>
+    </div>
+
+    <script>
+        const messageInput = document.getElementById('message-input');
+        const byteCounter = document.getElementById('byte-counter');
+        const btnGenerate = document.getElementById('btn-generate');
+        const outputSection = document.getElementById('output-section');
+        const keyHexOutput = document.getElementById('key-hex-output');
+        const cipherHexOutput = document.getElementById('cipher-hex-output');
+        const verifyOutput = document.getElementById('verify-output');
+        const keyInfo = document.getElementById('key-info');
+        const btnCopyKey = document.getElementById('btn-copy-key');
+        const btnCopyCipher = document.getElementById('btn-copy-cipher');
+
+        const encoder = new TextEncoder();
+        const decoder = new TextDecoder();
+
+        // Update byte counter live as user types
+        function updateByteCount() {
+            const bytes = encoder.encode(messageInput.value);
+            byteCounter.textContent = `${bytes.length} bytes (${bytes.length * 2} hex chars)`;
+        }
+
+        messageInput.addEventListener('input', updateByteCount);
+        updateByteCount();
+
+        // Convert Uint8Array to Hex string formatted with spaces every 4 characters
+        function bytesToHex(bytes) {
+            let hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join('');
+            let formatted = '';
+            for (let i = 0; i < hex.length; i += 4) {
+                formatted += hex.substr(i, 4) + ' ';
+            }
+            return formatted.trim();
+        }
+
+        // Generate OTP and Compute XOR
+        btnGenerate.addEventListener('click', () => {
+            const text = messageInput.value;
+            if (!text) {
+                alert('Please enter a message in the input box.');
+                return;
+            }
+
+            const messageBytes = encoder.encode(text);
+            const len = messageBytes.length;
+
+            // 1. Generate Secure Random Key (same length N as message bytes)
+            const keyBytes = new Uint8Array(len);
+            window.crypto.getRandomValues(keyBytes);
+
+            // 2. XOR Input Bytes with Key Bytes
+            const cipherBytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                cipherBytes[i] = messageBytes[i] ^ keyBytes[i];
+            }
+
+            // 3. Decryption Verification (Cipher Bytes XOR Key Bytes)
+            const decryptedBytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                decryptedBytes[i] = cipherBytes[i] ^ keyBytes[i];
+            }
+            const decryptedText = decoder.decode(decryptedBytes);
+
+            // Format outputs
+            const keyHex = bytesToHex(keyBytes);
+            const cipherHex = bytesToHex(cipherBytes);
+
+            keyHexOutput.textContent = keyHex;
+            cipherHexOutput.textContent = cipherHex;
+            verifyOutput.textContent = decryptedText;
+            keyInfo.textContent = `Generated ${len} secure random bytes (${len * 2} hex characters) via window.crypto.getRandomValues()`;
+
+            outputSection.classList.remove('hidden');
+        });
+
+        // Copy helpers
+        btnCopyKey.addEventListener('click', () => {
+            navigator.clipboard.writeText(keyHexOutput.textContent);
+            btnCopyKey.textContent = 'Copied! ✓';
+            setTimeout(() => btnCopyKey.textContent = 'Copy Key Hex', 2000);
+        });
+
+        btnCopyCipher.addEventListener('click', () => {
+            navigator.clipboard.writeText(cipherHexOutput.textContent);
+            btnCopyCipher.textContent = 'Copied! ✓';
+            setTimeout(() => btnCopyCipher.textContent = 'Copy Cipher Hex', 2000);
+        });
+    </script>
+</body>
+</html>

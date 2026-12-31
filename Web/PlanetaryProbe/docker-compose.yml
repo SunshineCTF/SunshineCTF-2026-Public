@@ -1,0 +1,31 @@
+services:
+  db:
+    build: ./db
+    container_name: probe_db
+    read_only: true
+    tmpfs:
+      - /var/run/postgresql
+      - /tmp
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: alwardt
+      POSTGRES_DB: spacedb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    build: ./web
+    container_name: probe_web
+    read_only: true
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_NAME: spacedb
+      DB_USER: probe
+      DB_PASS: probe_ro_pw
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

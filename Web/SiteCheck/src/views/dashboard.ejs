@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<section class="panel">
+  <div class="panel-glow"></div>
+  <div class="row-split">
+    <div>
+      <h1 class="display">Diagnostics Console</h1>
+      <p class="lede">Submit any http(s) address. Our autonomous inspection drone will fly out, time the load, tally the resources, and beam back a snapshot.</p>
+    </div>
+    <div class="badge-omega">DRONE<br>ONLINE</div>
+  </div>
+  <% if (typeof user !== 'undefined' && user && user.isAdmin) { %>
+    <div class="admin-banner">◉ Logged in as: <b>admin</b> — CLEARANCE: <b>OMEGA</b> · <a href="/profile">open Personnel File ▸</a></div>
+  <% } %>
+  <% if (error) { %><div class="alert"><%= error %></div><% } %>
+  <form action="/scan" method="post" class="scanbar">
+    <input name="url" placeholder="https://example.com" required>
+    <button class="btn primary" type="submit">Run SiteCheck ▸</button>
+  </form>
+  <ul class="hints">
+    <li>◇ Load time &amp; resource tally</li>
+    <li>◇ Live viewport snapshot</li>
+    <li>◇ Internal &amp; local addresses are off-limits for safety</li>
+  </ul>
+</section>
+<%- include('partials/foot') %>

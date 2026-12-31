@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Reader Pass :: CHROME HORIZON{% endblock %}
+
+{% block content %}
+<div class="section-rule"><span>Complimentary Reader Pass</span></div>
+<p class="closing-line" style="margin-top:0;">
+    Sign your name in the register to receive a free <strong>reader pass</strong>
+    &mdash; the modern subscriber's key to every published column. Passes admit
+    readers only; the Editor's Desk is reserved for <strong>editor</strong> passes.
+</p>
+
+<div class="panel">
+    <form method="post">
+        <div class="form-legend">The Subscribers' Register</div>
+        <label class="form-field-label" for="name">Your Name</label>
+        <input id="name" class="form-control" type="text" name="name" value="reader"
+               placeholder="e.g. A. Reader" autocomplete="off">
+        <button class="btn" type="submit">Issue My Reader Pass</button>
+    </form>
+    <p class="form-msg">A reader pass unlocks every column, free of charge.</p>
+</div>
+{% endblock %}

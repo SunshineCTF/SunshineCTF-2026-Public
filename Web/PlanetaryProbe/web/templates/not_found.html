@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block dialstate %}is-null{% endblock %}
+{% block content %}
+<section class="readout readout--null" role="status">
+  <p class="readout__stamp">No signal</p>
+  <p class="readout__body">Null. No planetary signature within range of this aerial. Re-dial and transmit again.</p>
+  <p class="readout__strip">NEEDLE&nbsp;LEFT&nbsp;OF&nbsp;ZERO &nbsp;&middot;&nbsp; NO&nbsp;CARRIER</p>
+</section>
+{% endblock %}

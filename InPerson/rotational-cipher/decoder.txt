@@ -1,0 +1,1 @@
+https://gchq.github.io/CyberChef/#recipe=Substitute('PIFVSCAQLOUEZGBTJYXDHRKMNW','abcdefghijklmnopqrstuvwxyz',false)From_Hex('Auto')Substitute('PIFVSCAQLOUEZGBTJYXDHRKMNW','abcdefghijklmnopqrstuvwxyz',false)&input=NTggNDggNDcgN0kgNTggNDggNDkgNTggNDQgNEYgNDQgNDggNDQgNEYgNDIgNDcgNUMgNDYgNEYgNTQgNTEgNTMgNTkgNUMgNVAgNTAgNTYgNDcgNTMgNTggNTggN1Y&oeol=VT

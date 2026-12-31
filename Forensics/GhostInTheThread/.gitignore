@@ -1,0 +1,12 @@
+.cache/
+__pycache__/
+build/
+dist/
+*.ova
+!links/
+!links/*.ova
+*.ovf
+*.mf
+*.vmdk
+*.qcow2
+*.raw

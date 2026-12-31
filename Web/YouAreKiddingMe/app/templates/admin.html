@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Editor's Desk :: CHROME HORIZON{% endblock %}
+
+{% block content %}
+<div class="section-rule"><span>The Editor's Desk</span></div>
+
+{% if need_pass %}
+    <div class="filter-note">
+        <strong>No pass presented.</strong> The Editor's Desk is staff only.
+    </div>
+
+{% elif error %}
+    <div class="notice notice-bad">
+        <div class="notice-title">&#9888; {{ error }}</div>
+        {% if kid %}<p>Pass declared key file: <code>{{ kid }}</code></p>{% endif %}
+    </div>
+
+    {% if withheld %}
+    <div class="key-inspector">
+        <div class="form-legend" style="text-align:left;">Pass Inspector &middot; Prototype Debug</div>
+        <p class="inspector-note">
+            Loaded key file <code>{{ kid }}</code>. Contents <strong>withheld</strong>
+            &mdash; the inspector does not print the desk's own signing keys, no
+            matter how you spell the path.
+        </p>
+    </div>
+    {% elif disclosed is defined and disclosed %}
+    <div class="key-inspector">
+        <div class="form-legend" style="text-align:left;">Pass Inspector &middot; Prototype Debug</div>
+        <p class="inspector-note">
+            Loaded key file <code>{{ kid }}</code>. Dumping its contents so the
+            desk can eyeball the signing material:
+        </p>
+        <pre id="disclosed" class="disclosed">{{ disclosed }}</pre>
+    </div>
+    {% endif %}
+
+    <p class="closing-line"><a href="{{ url_for('index') }}">&larr; Back to the front page</a></p>
+
+{% elif denied %}
+    <div class="notice notice-bad">
+        <div class="notice-title">&#9940; Access Denied</div>
+        <p>
+            Your pass checks out as <strong>{{ role }}</strong>. The Editor's Desk
+            is for <strong>editor</strong> passes only &mdash; the embargoed proofs
+            stay under lock and key.
+        </p>
+    </div>
+    <p class="closing-line"><a href="{{ url_for('index') }}">&larr; Back to the front page</a></p>
+
+{% else %}
+    <div class="notice notice-good">
+        <div class="notice-title">&#9733; Editor Access Granted</div>
+        <p>Welcome back to the desk, <strong>{{ claims.sub }}</strong> ({{ role }}).</p>
+    </div>
+
+    <div class="desk-sub">Proofs Awaiting the Presses</div>
+    <div class="queue">
+        {% for d in drafts %}
+        <div class="queue-item">
+            <div class="queue-title">{{ d.title }}</div>
+            <div class="queue-note">{{ d.note }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="flag-box">
+        <div class="flag-box-title">The publisher's sealed scoop of the year</div>
+        <span class="flag">{{ flag }}</span>
+    </div>
+{% endif %}
+{% endblock %}

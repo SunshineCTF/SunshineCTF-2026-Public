@@ -1,0 +1,85 @@
+<%- include('partials/head', { title: 'CookieCorp | Fabricator', user: user }) %>
+
+<div class="panel">
+  <span class="tag">Cookie Fabricator</span>
+  <h1>Design a Custom Batch</h1>
+  <p class="small-note">
+    Add any ingredients you can dream up. Each ingredient is dispensed into the fabrication
+    mixer's cookie tray as <code class="k">name=value</code>. Max
+    <%= limits.MAX_INGREDIENTS %> ingredients &middot; name &le; <%= limits.MAX_NAME_LEN %>,
+    value &le; <%= limits.MAX_VALUE_LEN %> chars.
+  </p>
+
+  <label>Batch title</label>
+  <input type="text" id="title" value="Untitled Batch" />
+
+  <h2 style="margin-top:18px">Ingredients</h2>
+  <div id="ings"></div>
+  <p>
+    <button class="btn small" onclick="addRow()">+ Ingredient</button>
+    <button class="btn small" onclick="addBulk()">+ Add 10</button>
+  </p>
+
+  <div id="msg"></div>
+  <p>
+    <button class="btn primary" onclick="saveRecipe()">Save Batch</button>
+    <button class="btn coral" id="submitBtn" onclick="submitRecipe()" disabled>Submit for Review</button>
+  </p>
+  <p class="small-note" id="saved"></p>
+</div>
+
+<script>
+let currentId = null;
+
+function addRow(name, value) {
+  const div = document.createElement('div');
+  div.className = 'ing-grid';
+  div.innerHTML =
+    '<input type="text" class="ing-name" placeholder="ingredient" value="' + (name || '') + '">' +
+    '<input type="text" class="ing-value" placeholder="amount / note" value="' + (value || '') + '">' +
+    '<button class="btn small" onclick="this.parentNode.remove()">x</button>';
+  document.getElementById('ings').appendChild(div);
+}
+function addBulk() { for (let i = 0; i < 10; i++) addRow(); }
+
+function collect() {
+  const names = document.querySelectorAll('.ing-name');
+  const values = document.querySelectorAll('.ing-value');
+  const ingredients = [];
+  for (let i = 0; i < names.length; i++) {
+    if (names[i].value.trim() === '') continue;
+    ingredients.push({ name: names[i].value, value: values[i].value });
+  }
+  return ingredients;
+}
+function show(ok, txt) {
+  document.getElementById('msg').innerHTML = '<div class="msg ' + (ok ? 'ok' : 'bad') + '">' + txt + '</div>';
+}
+
+async function saveRecipe() {
+  const body = { title: document.getElementById('title').value, ingredients: collect() };
+  const r = await fetch('/api/recipe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 200) {
+    currentId = data.id;
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('saved').innerHTML = 'Saved batch <code class="k">' + data.id + '</code> (' + data.ingredients + ' ingredients). <a href="/recipe/' + data.id + '">View</a>';
+    show(true, 'Batch saved.');
+  } else {
+    show(false, data.error || 'save failed');
+  }
+}
+
+async function submitRecipe() {
+  if (!currentId) return;
+  const r = await fetch('/api/recipe/' + currentId + '/submit', { method: 'POST' });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 200) { show(true, 'Submitted! The inspector will review batch ' + currentId + ' shortly. Watch it on the batch page.'); }
+  else { show(false, data.error || 'submit failed'); }
+}
+
+addRow('flour', '2 cups');
+addRow('atomic_sprinkles', 'a dash');
+</script>
+
+<%- include('partials/foot') %>

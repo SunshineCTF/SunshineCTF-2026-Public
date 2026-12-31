@@ -1,0 +1,12 @@
+[project]
+name = "chrome-horizon"
+version = "1.0.0"
+description = "CHROME HORIZON — the motoring journal of tomorrow"
+requires-python = ">=3.12"
+dependencies = [
+    "flask",
+    "pyjwt",
+]
+
+[tool.uv]
+package = false

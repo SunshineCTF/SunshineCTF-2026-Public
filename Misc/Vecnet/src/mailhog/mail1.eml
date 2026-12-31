@@ -1,0 +1,15 @@
+From: Steve <steve@vecnet.io>
+To: Greg Roberts <gregr@vecnet.io>
+Subject: Vector Database Breaches
+
+Hello Greg,
+
+I hope you are having a nice week.
+
+I just stumbled across this article earlier, and I thought I'd send it because, aren't we using one of these "vector databases" to retrieve sensitive information for our users? I'd always just assumed these are non-reversible, long, unintelliglbe strings of numbers.
+https://dev.to/tiamatenity/vector-database-breaches-how-embeddings-expose-your-sensitive-data-21a9
+
+Please let me know what you think.
+
+Steve
+CEO, VecNet LLC

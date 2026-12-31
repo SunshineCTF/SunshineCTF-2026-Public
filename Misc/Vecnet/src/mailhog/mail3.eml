@@ -1,0 +1,13 @@
+From: Greg Roberts <gregr@vecnet.io>
+To: Mike <mike@vecnet.io>
+Subject: Regarding our Testing of ChromaDB Security
+Content-type: text/html
+
+<div style="font-family: 'Courier New', monospace;">
+<p>Mike,</p>
+<p>Here are the vec2text specifications you were asking for earlier:<br><br>
+num_steps=4,<br>
+sequence_beam_width=5</p>
+<p>More info can be found <a href="__PUBLIC_BASE_URL__/files/specs.7z">here</a></p>
+<p>Gregory</p>
+</div>

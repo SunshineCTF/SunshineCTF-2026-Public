@@ -1,0 +1,8 @@
+services:
+  tomorrow-mart:
+    build: .
+    ports:
+      - "8025:8025"
+    environment:
+      - SECRET_KEY=9f1c4a7d2e8b6035c1a9f4e7b2d8c603
+      - PORT=8025

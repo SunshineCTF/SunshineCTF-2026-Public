@@ -1,0 +1,25 @@
+services:
+  cookiecorp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cookiecorp:latest
+    container_name: cookiecorp
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    init: true
+    # The inspector drives a headless Chromium; give it a little shared memory.
+    shm_size: "256m"
+    # Light resource caps to keep the shared multiplayer instance healthy.
+    # Node + a headless Chromium share this cgroup, so give it a bit of headroom;
+    # NODE_OPTIONS caps Node's own heap so it fails predictably (an OOM error in
+    # the process) instead of the kernel killing the whole container and wiping
+    # all in-memory state.
+    mem_limit: 2g
+    pids_limit: 512
+    environment:
+      # Leave ADMIN_USER/ADMIN_PASS unset so the inspector account gets a random
+      # unguessable password (players must not be able to log in as the inspector).
+      PORT: "3000"
+      NODE_OPTIONS: "--max-old-space-size=512"

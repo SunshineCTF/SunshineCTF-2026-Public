@@ -1,0 +1,11 @@
+services:
+  web:
+    build:
+      # Context is the repo root so flag.txt can be copied in from there.
+      context: .
+      dockerfile: web/Dockerfile
+    container_name: groundhogday_web
+    ports:
+      - "80:5000"
+    platform: linux/amd64 # This part can be slashed before deployment to infra. Did it because I'm on macOS and wkhtmltopdf binary wasn't working
+    restart: unless-stopped

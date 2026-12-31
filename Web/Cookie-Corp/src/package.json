@@ -1,0 +1,16 @@
+{
+  "name": "cookiecorp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CookieCorp Retro-Futuristic Cookie Fabrication Console (SunshineCTF 2026 web challenge)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "puppeteer": "^23.11.1"
+  }
+}

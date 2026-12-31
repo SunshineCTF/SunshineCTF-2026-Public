@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CHROME HORIZON :: The Motoring Journal of Tomorrow{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=Oswald:wght@300;400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {# prototype build: the pass inspector still dumps the loaded key file on a verify failure — remove before the presses roll #}
+</head>
+<body>
+<div class="container {% block container_class %}{% endblock %}">
+    <header class="masthead">
+        {# Automobile-club roundel — engraved ring with a compass star. #}
+        <div class="masthead-emblem" aria-hidden="true">
+            <svg class="emblem-glyph" viewBox="0 0 64 64" role="img" aria-label="CHROME HORIZON emblem">
+                <circle class="emblem-ring" cx="32" cy="32" r="28"/>
+                <circle class="emblem-ring emblem-ring-inner" cx="32" cy="32" r="23"/>
+                <path class="emblem-star" d="M32 14 L36 28 L50 32 L36 36 L32 50 L28 36 L14 32 L28 28 Z"/>
+                <line class="emblem-tick" x1="32" y1="4"  x2="32" y2="9"/>
+                <line class="emblem-tick" x1="32" y1="55" x2="32" y2="60"/>
+                <line class="emblem-tick" x1="4"  y1="32" x2="9"  y2="32"/>
+                <line class="emblem-tick" x1="55" y1="32" x2="60" y2="32"/>
+            </svg>
+        </div>
+        <a class="masthead-name" href="{{ url_for('index') }}">Chrome Horizon</a>
+        <div class="masthead-tag">The Motoring Journal of Tomorrow</div>
+        <div class="issue-line"><span>Vol. XII &middot; No. 7 &middot; Autumn 1959 &middot; Two Bits</span></div>
+    </header>
+
+    <div class="reader-bar">
+        {% if reader %}
+            <span>Reader Pass &mdash; <span class="hl">{{ reader.sub }}</span> &middot;
+                Role <span class="hl">{{ reader.role }}</span></span>
+            <span>
+                <a class="reader-link" href="{{ url_for('admin') }}">Editor's Desk</a> &middot;
+                <a class="reader-link" href="{{ url_for('logout') }}">Sign Out</a>
+            </span>
+        {% else %}
+            <span>Not a subscriber &mdash; <a class="reader-link" href="{{ url_for('login') }}">claim a free reader pass</a></span>
+            <span><a class="reader-link" href="{{ url_for('admin') }}">Editor's Desk</a></span>
+        {% endif %}
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <footer class="colophon">
+        <span>Chrome Horizon &middot; Published Monthly by the FutureBank&trade; Press &middot; Printed on Tomorrow's Presses</span>
+        <span class="foot-links">
+            <a href="{{ url_for('index') }}">Front Page</a> &middot;
+            <a href="{{ url_for('login') }}">Reader Pass</a> &middot;
+            <a href="{{ url_for('admin') }}">Editor's Desk</a>
+        </span>
+    </footer>
+</div>
+</body>
+</html>

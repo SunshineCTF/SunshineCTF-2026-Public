@@ -1,0 +1,5 @@
+services:
+  chrome-horizon:
+    build: .
+    ports:
+      - "8016:5000"

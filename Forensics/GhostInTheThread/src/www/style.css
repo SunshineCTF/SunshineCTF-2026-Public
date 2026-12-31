@@ -1,0 +1,56 @@
+:root { color-scheme: light; --paper: #ffffee; --reply: #f0e0d6; --ink: #800000; --line: #d9bfb7; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 13px Arial, Helvetica, sans-serif; }
+a { color: var(--ink); text-decoration: underline; }
+a:hover { color: #e00000; }
+.board-links { display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; color: #855d52; font-size: 12px; }
+.board-links a { text-decoration: none; }
+.masthead { text-align: center; padding-top: 7px; }
+.wordmark { display: inline-flex; align-items: center; gap: 8px; font: bold 38px Georgia, serif; letter-spacing: -2px; }
+.wordmark img { width: 37px; height: 37px; }
+h1 { font: bold 27px Tahoma, Arial, sans-serif; letter-spacing: -1px; margin: 9px 0 7px; }
+.tagline { margin: 0; font-size: 12px; }
+.rule { border: 0; border-top: 1px solid var(--line); margin: 17px 16px 10px; }
+.new-thread { margin: 12px 0 15px; text-align: center; font-weight: bold; font-size: 17px; }
+.board-notice { margin: 0 16px 15px; border: 1px solid var(--line); padding: 6px 8px; background: #f9e9df; text-align: center; font-size: 12px; }
+.page-options { margin: 0 16px 14px; font-size: 12px; }
+.thread { margin: 0 16px 20px; }
+.post { padding: 3px 6px 7px; }
+.op { min-height: 173px; }
+.post-header { line-height: 1.5; }
+.subject { font-weight: bold; color: #cc1105; }
+.name { font-weight: bold; color: #117743; }
+.post-number { text-decoration: none; white-space: nowrap; }
+.post-time { white-space: nowrap; }
+.post-body { margin: 11px 14px 10px; color: var(--ink); line-height: 1.4; }
+.post-body p { margin: 7px 0; }
+.greentext { color: #789922; }
+.file-info { font-size: 11px; margin: 1px 0 5px; color: var(--ink); }
+.file-info span { color: #885b50; }
+.attachment { float: left; margin: 0 20px 9px 0; width: 145px; }
+.attachment img { width: 145px; height: 116px; display: block; border: 1px solid #d7cab7; background: #e9e1d1; }
+.attachment a { display: inline-block; }
+.reply-row { display: flex; align-items: start; gap: 3px; margin: 5px 0; }
+.reply-arrow { color: #bbaaa4; padding-top: 4px; }
+.reply { background: var(--reply); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 470px; max-width: 860px; }
+.reply .post-body { margin-left: 14px; margin-right: 22px; }
+.post:target { background: #f5d8b8; outline: 1px solid #cf9978; }
+.file-reply { min-height: 159px; min-width: 640px; }
+.file-reply .attachment { margin: 4px 15px 2px 10px; width: 97px; }
+.file-reply .attachment img { width: 97px; height: 109px; }
+.file-reply .post-body { padding-top: 13px; }
+.clearfix::after { content: ''; display: block; clear: both; }
+.thread-separator { border: 0; border-top: 1px solid var(--line); margin: 21px 0; }
+.footer { padding: 12px 16px 22px; border-top: 1px solid var(--line); text-align: center; font-size: 11px; color: #8a655b; }
+.footer p { margin: 5px 0; }
+.pagination { text-align: left; font-size: 13px; margin-bottom: 16px; }
+@media (max-width: 700px) {
+    .board-links { line-height: 1.6; }
+    .board-links .right-links { display: none; }
+    .thread { margin-left: 6px; margin-right: 8px; }
+    .reply, .file-reply { min-width: 0; width: calc(100vw - 34px); }
+    .attachment { width: 108px; margin-right: 12px; }
+    .attachment img { width: 108px; height: 100px; }
+    .post-header { line-height: 1.7; }
+    .op { min-height: 190px; }
+}

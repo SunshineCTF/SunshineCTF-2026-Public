@@ -1,0 +1,14 @@
+TARGET := service
+
+OFLAGS := -O2
+NX     := 1
+RELRO  := 1
+LDFLAGS := -Wl,-z,now
+STRIP  := 1
+CFLAGS := -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
+
+PUBLISH_BUILD := $(TARGET)
+
+DOCKER_IMAGE     := safe_house
+DOCKER_PORTS     := 26007
+DOCKER_TIMELIMIT := 30

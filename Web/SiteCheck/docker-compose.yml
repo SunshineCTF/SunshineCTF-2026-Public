@@ -1,0 +1,12 @@
+services:
+  web:
+    build: ./src
+    ports:
+      - "3000:3000"
+    environment:
+      # Grader: export FLAG=$(cat flag.txt) before `docker compose up`,
+      # or set it here. Falls back to a placeholder for local dev.
+      FLAG: "${FLAG:-sun{local_dev_placeholder_flag}}"
+      # Public hostname players reach the challenge on (also denied for scanning).
+      APP_PUBLIC_HOST: "${APP_PUBLIC_HOST:-}"
+    restart: unless-stopped

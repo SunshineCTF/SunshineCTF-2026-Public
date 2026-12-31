@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+<section class="panel">
+  <div class="panel-glow"></div>
+  <h1 class="display">Diagnostic Report</h1>
+  <p class="target">TARGET ▸ <span><%= rec.target %></span></p>
+  <div class="stats">
+    <div class="stat"><span class="k">Status</span><span class="v"><%= rec.stats.status || '—' %></span></div>
+    <div class="stat"><span class="k">Load time</span><span class="v"><%= rec.stats.loadMs != null ? rec.stats.loadMs + ' ms' : '—' %></span></div>
+    <div class="stat"><span class="k">Files fetched</span><span class="v"><%= rec.stats.fileCount %></span></div>
+    <div class="stat"><span class="k">Result</span><span class="v"><%= rec.stats.ok ? 'OK' : 'ERROR' %></span></div>
+  </div>
+  <% if (rec.stats.error) { %><div class="alert">Drone note: <%= rec.stats.error %></div><% } %>
+  <div class="snapshot">
+    <div class="snapshot-label">◉ VIEWPORT SNAPSHOT · 1280×800</div>
+    <% if (rec.screenshot) { %>
+      <img src="/screenshots/<%= rec.screenshot %>" alt="site snapshot">
+    <% } else { %>
+      <div class="no-shot">No snapshot captured.</div>
+    <% } %>
+  </div>
+  <a class="btn" href="/dashboard">◂ Run another check</a>
+</section>
+<%- include('partials/foot') %>

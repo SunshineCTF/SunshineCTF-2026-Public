@@ -1,0 +1,2 @@
+figure out why that one upload isnt rendering
+learn how to use sqlite3

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Numbers Station Audio Generator | CTF OTP Toolkit</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts for retro military aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Header -->
+        <header class="station-header">
+            <div class="logo-area">
+                <div class="radio-beacon"></div>
+                <h1>NUMBERS STATION <span>AUDIO SYNTHESIZER</span></h1>
+            </div>
+            <div class="badge">CTF OTP TOOLKIT v1.0</div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="grid-layout">
+            
+            <!-- Left Column: Input & OTP Encoder -->
+            <section class="panel input-panel">
+                <h2><span class="icon">📡</span> Transmission Content & OTP</h2>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="direct-input">Direct Text/Numbers</button>
+                    <button class="tab-btn" data-tab="otp-encoder">OTP Encoder Tool</button>
+                </div>
+
+                <!-- Direct Input Tab -->
+                <div class="tab-content active" id="direct-input">
+                    <div class="form-group">
+                        <label for="station-callsign">Station ID / Initial Prompt (Spoken Directly):</label>
+                        <input type="text" id="station-callsign" value="Attention attention. This one goes out to Agent 4 7 0." placeholder="e.g. Attention attention. This one goes out to Agent 4 7 0.">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message-input">Message Payload (Hex Input -> Spoken in NATO Phonetics):</label>
+                        <textarea id="message-input" rows="6" placeholder="Enter Hex characters (0-9, A-F)... e.g. 4C9A 0E7F 912B 3F04">4C9A 0E7F 912B 3F04</textarea>
+                    </div>
+
+                    <div class="form-group row-group">
+                        <div>
+                            <label for="group-size">Group Formatting:</label>
+                            <select id="group-size">
+                                <option value="5">5-Digit Groups (Standard OTP)</option>
+                                <option value="4">4-Digit Groups</option>
+                                <option value="3">3-Digit Groups</option>
+                                <option value="raw">Raw / As Entered</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="repeat-count">Count / Message Repeats:</label>
+                            <select id="repeat-count">
+                                <option value="1">Read Once</option>
+                                <option value="2" selected>Read Twice (Standard)</option>
+                                <option value="3">Read 3 Times</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OTP Encoder Tab -->
+                <div class="tab-content" id="otp-encoder">
+                    <div class="form-group">
+                        <label for="otp-mode">OTP Encoding Mode:</label>
+                        <select id="otp-mode">
+                            <option value="hex-nato" selected>Hexadecimal NATO (0-9, A-F) - Modulo 16</option>
+                            <option value="hex-random">Pure Random Hex Generator (0-9, A-F)</option>
+                            <option value="mod26">Alphabet Letters (A-Z) - Modulo 26</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="group-plaintext">
+                        <label for="otp-plaintext">Secret Message (Plaintext):</label>
+                        <input type="text" id="otp-plaintext" placeholder="e.g. CTF{N3TW0RK}" value="CTF{SHORTWAVE}">
+                    </div>
+
+                    <div class="form-group" id="group-hex-len" style="display: none;">
+                        <label for="otp-hex-length">Number of Hex Characters to Generate:</label>
+                        <input type="number" id="otp-hex-length" min="4" max="200" value="32">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="otp-key">One-Time Pad Key (Auto-generated or custom):</label>
+                        <div class="input-with-button">
+                            <input type="text" id="otp-key" placeholder="Random key will be generated if empty">
+                            <button type="button" id="btn-gen-key" class="btn-secondary">Gen Key</button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btn-encode-otp" class="btn-action">Encode / Generate OTP Payload</button>
+
+                    <div class="otp-result-box hidden" id="otp-result-container">
+                        <h3>Encoded OTP Ciphertext (Hex / NATO):</h3>
+                        <div class="ciphertext-display" id="otp-ciphertext-out">---</div>
+                        <div class="phonetic-display" id="otp-phonetic-out" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-amber); margin-top: 6px;"></div>
+                        <p class="help-text">Click "Use as Transmission Payload" to automatically load into synthesizer.</p>
+                        <button type="button" id="btn-use-otp-payload" class="btn-secondary">Use as Transmission Payload</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Voice & Accent Setup -->
+            <section class="panel voices-panel">
+                <h2><span class="icon">🎙️</span> Voice Accent Configuration (4 Accents)</h2>
+                <p class="panel-desc">Assign system TTS voices to the four regional accents. If an exact regional voice is missing, choose any voice and tune pitch/rate.</p>
+
+                <div class="accent-card-grid">
+                    <!-- Accent 1: New Zealand -->
+                    <div class="accent-card" id="card-nz">
+                        <div class="accent-header">
+                            <span class="flag-icon">🇳🇿</span>
+                            <h3>Accent 1: New Zealand (en-NZ)</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="voice-nz">System Voice:</label>
+                            <select id="voice-nz" class="voice-select"></select>
+                        </div>
+                        <div class="sliders-row">
+                            <div>
+                                <label>Pitch: <span id="pitch-nz-val">1.0</span></label>
+                                <input type="range" id="pitch-nz" min="0.5" max="1.5" step="0.05" value="1.0">
+                            </div>
+                            <div>
+                                <label>Speed: <span id="rate-nz-val">0.9</span></label>
+                                <input type="range" id="rate-nz" min="0.5" max="1.4" step="0.05" value="0.9">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accent 2: United States -->
+                    <div class="accent-card" id="card-us">
+                        <div class="accent-header">
+                            <span class="flag-icon">🇺🇸</span>
+                            <h3>Accent 2: United States (en-US)</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="voice-us">System Voice:</label>
+                            <select id="voice-us" class="voice-select"></select>
+                        </div>
+                        <div class="sliders-row">
+                            <div>
+                                <label>Pitch: <span id="pitch-us-val">1.0</span></label>
+                                <input type="range" id="pitch-us" min="0.5" max="1.5" step="0.05" value="1.0">
+                            </div>
+                            <div>
+                                <label>Speed: <span id="rate-us-val">0.9</span></label>
+                                <input type="range" id="rate-us" min="0.5" max="1.4" step="0.05" value="0.9">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accent 3: India -->
+                    <div class="accent-card" id="card-in">
+                        <div class="accent-header">
+                            <span class="flag-icon">🇮🇳</span>
+                            <h3>Accent 3: India (en-IN)</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="voice-in">System Voice:</label>
+                            <select id="voice-in" class="voice-select"></select>
+                        </div>
+                        <div class="sliders-row">
+                            <div>
+                                <label>Pitch: <span id="pitch-in-val">1.0</span></label>
+                                <input type="range" id="pitch-in" min="0.5" max="1.5" step="0.05" value="1.0">
+                            </div>
+                            <div>
+                                <label>Speed: <span id="rate-in-val">0.9</span></label>
+                                <input type="range" id="rate-in" min="0.5" max="1.4" step="0.05" value="0.9">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accent 4: Canada -->
+                    <div class="accent-card" id="card-ca">
+                        <div class="accent-header">
+                            <span class="flag-icon">🇨🇦</span>
+                            <h3>Accent 4: Canada (en-CA)</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="voice-ca">System Voice:</label>
+                            <select id="voice-ca" class="voice-select"></select>
+                        </div>
+                        <div class="sliders-row">
+                            <div>
+                                <label>Pitch: <span id="pitch-ca-val">1.0</span></label>
+                                <input type="range" id="pitch-ca" min="0.5" max="1.5" step="0.05" value="1.0">
+                            </div>
+                            <div>
+                                <label>Speed: <span id="rate-ca-val">0.9</span></label>
+                                <input type="range" id="rate-ca" min="0.5" max="1.4" step="0.05" value="0.9">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group rotation-rule-box">
+                    <label for="rotation-mode">Accent Rotation Pattern:</label>
+                    <select id="rotation-mode">
+                        <option value="per-block" selected>Rotate Accent per Number Block (NZ -> US -> India -> CA)</option>
+                        <option value="per-repeat">First Reading: Accent 1 (NZ), Repeat Reading: Accent 2 (US), etc.</option>
+                        <option value="random">Random Accent for each Number Block</option>
+                        <option value="per-digit">Rotate Accent for EVERY SINGLE DIGIT (Chaos Mode)</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Bottom Full Width Panel: Audio Atmosphere & Control Desk -->
+            <section class="panel atmosphere-panel span-2">
+                <h2><span class="icon">📻</span> Shortwave Atmosphere & Broadcast Studio</h2>
+
+                <div class="atmosphere-controls">
+                    <div class="control-box">
+                        <label for="noise-level">Radio Static / Pink Noise Level:</label>
+                        <input type="range" id="noise-level" min="0" max="0.5" step="0.01" value="0.15">
+                    </div>
+
+                    <div class="control-box">
+                        <label for="radio-filter">Radio Bandpass Filter (AM Effect):</label>
+                        <select id="radio-filter">
+                            <option value="vintage-am" selected>Vintage Shortwave AM (300Hz - 3400Hz)</option>
+                            <option value="telephone">Lo-Fi Telephone Filter</option>
+                            <option value="none">Clean Digital (No Filter)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-box">
+                        <label for="preamble-signal">Interval Signal / Preamble Tune:</label>
+                        <select id="preamble-signal">
+                            <option value="chime" selected>Cold War Bell Chime (Lincolnshire Poacher Style)</option>
+                            <option value="tuning-whistle">Heterodyne Sweep Whistle</option>
+                            <option value="beeps">Morse-style Beep Sequence</option>
+                            <option value="none">None (Direct Speech)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-box">
+                        <label for="digit-pause">Pause Between Digit Groups:</label>
+                        <input type="range" id="digit-pause" min="0.3" max="2.5" step="0.1" value="0.8">
+                        <span id="digit-pause-val">0.8s</span>
+                    </div>
+
+                    <div class="control-box">
+                        <label for="repeat-voice-pitch">Between Re-reads Interjection:</label>
+                        <select id="repeat-voice-pitch">
+                            <option value="0.5" selected>Low-Pitched "I REPEAT" (Pitch 0.5)</option>
+                            <option value="0.4">Deep "I REPEAT" (Pitch 0.4)</option>
+                            <option value="0.7">Mid-Low "I REPEAT" (Pitch 0.7)</option>
+                            <option value="none">Pause Only (No Speech)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Visualizer & Status Display -->
+                <div class="visualizer-container">
+                    <canvas id="oscilloscope" width="800" height="100"></canvas>
+                    <div class="status-overlay" id="status-display">STATUS: IDLE // READY FOR TRANSMISSION</div>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="action-bar">
+                    <button type="button" id="btn-preview" class="btn-main btn-play">
+                        <span class="btn-icon">▶</span> Play Broadcast Preview
+                    </button>
+                    
+                    <button type="button" id="btn-stop" class="btn-main btn-stop" disabled>
+                        <span class="btn-icon">⏹</span> Stop Broadcast
+                    </button>
+
+                    <button type="button" id="btn-record-export" class="btn-main btn-record">
+                        <span class="btn-icon">🔴</span> Record & Export Audio File (WAV/WebM)
+                    </button>
+                </div>
+
+                <!-- Download Link Area -->
+                <div class="export-result hidden" id="export-container">
+                    <h3>🎉 Audio Recording Ready!</h3>
+                    <div class="audio-player-wrapper">
+                        <audio id="export-audio-player" controls></audio>
+                        <a id="download-link" class="btn-download" download="numbers_station_ctf.wav">💾 Download Recording (.wav / .webm)</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="station-footer">
+            <p>Antigravity CTF Audio Synthesizer • Designed for Cyber Security One-Time Pad Challenges</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<%- include('partials/head', { title: 'CookieCorp | Quality Inspection', user: user }) %>
+
+<% if (!recipe) { %>
+  <div class="panel"><h1>Nothing to inspect</h1><p class="small-note">No such batch.</p></div>
+<% } else { %>
+<div class="panel">
+  <span class="tag">Quality Inspector Console</span>
+  <h1>Inspecting: <%= recipe.title %></h1>
+  <p class="small-note">Batch <%= recipe.id %> &middot; <%= recipe.ingredients.length %> ingredient(s) queued into the mixer.</p>
+  <div class="console" id="mixer-log"></div>
+</div>
+
+<script>
+  window.__recipe = <%- JSON.stringify({ id: recipe.id, ingredients: recipe.ingredients }).replace(/</g, '\\u003c') %>;
+</script>
+<script src="/static/js/mixer.js"></script>
+<% } %>
+
+<%- include('partials/foot') %>
